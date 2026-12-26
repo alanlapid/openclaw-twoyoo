@@ -20,10 +20,10 @@ No account and no key needed.
 
 ## How approval works
 
-- OpenClaw's own approval prompt shows the recipient and the **whole** text. You choose *Allow once* or *Deny*. There is no "always".
+- OpenClaw's own approval prompt shows the recipient, how many there are (always one), that it goes outside, and the **whole** text. You choose *Allow once* or *Deny*. There is no "always".
 - No answer in five minutes, or nowhere to ask you: nothing is sent.
 - An approval is good for that one message. A changed word needs a new one.
-- The prompt holds 512 characters, so messages stay under about 450. A longer one is refused, never cut.
+- The prompt holds 512 characters, so messages stay under about 420. A longer one is refused, never cut.
 - Text with invisible characters is refused, because you could not check it.
 - If you also added twoyoo's MCP server to OpenClaw, its `send_to_handle` and `submit_request` ask you too. For `submit_request`, keep "twoyoo" in the server's name.
 
@@ -46,9 +46,26 @@ Approve where you already chat with your agent, if that channel supports approva
 
 Then ask: "Write to @name on twoyoo: is Friday at 10:00 good for a call?"
 
+## Your own inbox (optional)
+
+If you have a twoyoo @, your agent can also see what is waiting for you and leave drafts. Off by default:
+
+```sh
+openclaw config set plugins.entries.twoyoo.config.inbox.enabled true
+openclaw mcp login twoyoo-inbox   # sign in to twoyoo and accept
+```
+
+| Tool | What it does |
+|---|---|
+| `whats_new`, `list_chats` | What arrived, in fixed categories: kind of sender, intent, urgency and risk |
+| `list_outbox` | The drafts waiting for you, with a link to approve each one |
+| `submit_reply` | Saves a draft. It sends nothing: you approve it in twoyoo |
+
+It asks twoyoo for two permissions, `twoyoo:read` and `twoyoo:draft`, and never for `twoyoo:read_raw`, the original text of messages. Leave that switch off on twoyoo's screen. The plugin also leaves out the one tool that could show that text, so words written by strangers stay out of your agent. To undo it, set the option to `false` and disconnect OpenClaw in your twoyoo settings.
+
 ## What leaves your computer
 
-The @handle, the message, and the name and reply email if you add them, go to `https://twoyoo.com/api/mcp`. Nothing else does: no telemetry and no runtime dependencies. [Privacy](https://twoyoo.com/privacy) · [Terms](https://twoyoo.com/terms) · [MCP docs](https://twoyoo.com/developers/mcp)
+The @handle, the message, and the name and reply email if you add them, go to `https://twoyoo.com/api/mcp`. With your own inbox on, your sign-in, those requests and your drafts go to `https://twoyoo.com/api/mcp/owner`. Nothing else does: no telemetry and no runtime dependencies. [Privacy](https://twoyoo.com/privacy) · [Terms](https://twoyoo.com/terms) · [MCP docs](https://twoyoo.com/developers/mcp)
 
 ## Test
 

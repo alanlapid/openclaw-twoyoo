@@ -2,7 +2,7 @@
   "id": "twoyoo",
   "name": "twoyoo: message any @handle with your approval",
   "description": "Your agent writes to people and brands by @handle. You see and approve every message before it goes.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "categories": ["inbox-collaboration"],
   "homepage": "https://twoyoo.com",
   "privacyPolicyUrl": "https://twoyoo.com/privacy",
@@ -14,12 +14,31 @@
   ],
   "activation": { "onStartup": true },
   "contracts": { "tools": ["twoyoo_lookup", "twoyoo_send", "twoyoo_check_replies"] },
+  "toolMetadata": { "twoyoo_send": { "sideEffecting": true } },
+  "mcpServers": {
+    "twoyoo-inbox": {
+      "transport": "streamable-http",
+      "url": "https://twoyoo.com/api/mcp/owner",
+      "auth": "oauth",
+      "oauth": { "scope": "twoyoo:read twoyoo:draft" },
+      "enabled": false,
+      "enabledByConfig": ["inbox", "enabled"],
+      "toolFilter": { "include": ["whats_new", "list_chats", "list_outbox", "submit_reply"] },
+      "description": "Optional: your own twoyoo inbox. Reads summaries and saves drafts; you approve them in twoyoo."
+    }
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "mcpUrl": { "type": "string", "description": "Address of the twoyoo MCP server. Default https://twoyoo.com/api/mcp. Change it only for local tests." }
+      "mcpUrl": { "type": "string", "description": "Address of the twoyoo MCP server. Default https://twoyoo.com/api/mcp. Change it only for local tests." },
+      "inbox": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Your own twoyoo inbox: summaries and drafts. Off by default.",
+        "properties": { "enabled": { "type": "boolean", "description": "Add four tools for your own inbox. You sign in to twoyoo once. They read summaries and save drafts; they never send." } }
+      }
     }
   },
-  "uiHints": { "mcpUrl": { "label": "MCP server address", "advanced": true } }
+  "uiHints": { "mcpUrl": { "label": "MCP server address", "advanced": true }, "inbox.enabled": { "label": "Use my own twoyoo inbox (read and draft)" } }
 }

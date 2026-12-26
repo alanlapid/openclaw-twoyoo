@@ -9,6 +9,9 @@ const TITLE_MAX = 80, DESCRIPTION_MAX = 512; // the Gateway's own limits
 const APPROVAL_TIMEOUT = 5 * 60_000, GRANT_LIFE = 60_000;
 export const SEND_TOOL = "twoyoo_send";
 
+/** How many people and which audience, in words too: not every chat app draws `scope`. */
+const ONE = "(1 recipient, external)";
+
 const digest = message => createHash("sha256").update(JSON.stringify([message.handle, message.text, message.from_name ?? null, message.reply_email ?? null])).digest("hex");
 
 export function createGrants(now = Date.now) {
@@ -38,7 +41,7 @@ function prompt({ title, target, recipient, fields, text, onResolution }) {
 }
 const messagePrompt = (m, onResolution) => prompt({
   title: `Send this message to @${m.handle}?`, target: "twoyoo", recipient: `@${m.handle}`,
-  fields: [["To", `@${m.handle}`], ["From", m.from_name], ["Reply email", m.reply_email]], text: m.text, onResolution,
+  fields: [["To", `@${m.handle} ${ONE}`], ["From", m.from_name], ["Reply email", m.reply_email]], text: m.text, onResolution,
 });
 
 /** The same two calls when the user also added twoyoo's MCP server by hand. OpenClaw names those tools <server>__<tool>. */
@@ -51,7 +54,7 @@ function requestPrompt(params) {
   const { text } = normalizeMessage({ handle: "twoyoo", text: `${title}\n${details}` });
   const small = [type, email].map(v => (v === undefined ? undefined : normalizeMessage({ handle: "twoyoo", text: String(v) }).text.replaceAll("\n", " ")));
   return prompt({ title: "Send this request to the twoyoo team?", target: "twoyoo", recipient: "twoyoo team",
-    fields: [["To", "the twoyoo team"], ["Type", small[0]], ["Reply email", small[1]], ["Your @", handle === undefined ? undefined : `@${normalizeHandle(handle)}`]], text });
+    fields: [["To", `the twoyoo team ${ONE}`], ["Type", small[0]], ["Reply email", small[1]], ["Your @", handle === undefined ? undefined : `@${normalizeHandle(handle)}`]], text });
 }
 
 export function createHook(grants) {

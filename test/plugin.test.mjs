@@ -37,7 +37,7 @@ test("every send asks the user, with the recipient and the whole text, and only 
   const { requireApproval: a, block } = ask(hook, M);
   assert.equal(block, undefined);
   assert.match(a.title, /@ana/);
-  assert.ok(a.description.startsWith("To: @ana\nFrom: Luis\n") && a.description.endsWith(M.text));
+  assert.ok(a.description.startsWith("To: @ana (1 recipient, external)\nFrom: Luis\n") && a.description.endsWith(M.text));
   assert.deepEqual(a.allowedDecisions, ["allow-once", "deny"]);
   assert.deepEqual(a.scope, { kind: "message-send", target: "twoyoo", recipientCount: 1, recipients: ["@ana"], audience: "external" });
   assert.ok(a.timeoutMs <= 600_000);
@@ -143,9 +143,26 @@ test("the package: tools match the manifest, versions agree, only three MCP tool
   assert.deepEqual(manifest.contracts.tools, tools.map(t => t.name));
   assert.ok(tools.every(t => t.resultContentSource === "network"));
   assert.equal(manifest.version, pkg.version);
+  assert.ok(pkg.files.includes("assets/icon.png"));
+  for (const f of ["homepage", "privacyPolicyUrl", "termsOfServiceUrl"]) assert.match(manifest[f], /^https:\/\/twoyoo\.com/);
   assert.ok(manifest.recommendedPrompts.length <= 3 && manifest.recommendedPrompts.every(p => p.length <= 128));
   const source = readdirSync(new URL("../src/", import.meta.url)).map(f => read(`../src/${f}`)).join("");
   assert.deepEqual([...source.matchAll(/call\("([a-z_]+)"/g)].map(m => m[1]).sort(), ["check_replies", "lookup_handle", "send_to_handle"]);
   const icon = readFileSync(new URL("../assets/icon.png", import.meta.url));
   assert.ok(icon.length <= 512 * 1024 && icon.subarray(1, 4).toString() === "PNG");
+});
+
+test("the owner's inbox: off by default, read and draft only, never the original text", () => {
+  const { mcpServers, configSchema } = JSON.parse(read("../openclaw.plugin.json"));
+  assert.deepEqual(Object.keys(mcpServers), ["twoyoo-inbox"]);
+  const inbox = mcpServers["twoyoo-inbox"];
+  assert.equal(inbox.enabled, false); assert.deepEqual(inbox.enabledByConfig, ["inbox", "enabled"]);
+  assert.equal(configSchema.properties.inbox.properties.enabled.default, undefined);
+  assert.equal(inbox.url, "https://twoyoo.com/api/mcp/owner");
+  assert.deepEqual(inbox.oauth.scope.split(" "), ["twoyoo:read", "twoyoo:draft"]);
+  // read_message and list_clips can carry original text if the owner granted it; the rest act or send
+  assert.deepEqual(inbox.toolFilter.include, ["whats_new", "list_chats", "list_outbox", "submit_reply"]);
+  const { hook } = plugin("http://127.0.0.1:1");
+  assert.equal(ask(hook, { msg_id: "msg_a", text: "x" }, "c", "twoyoo-inbox__submit_reply"), undefined, "a draft is not a send");
+  assert.ok(ask(hook, M, "c", "twoyoo-inbox__send_to_handle").requireApproval, "a send always asks");
 });
