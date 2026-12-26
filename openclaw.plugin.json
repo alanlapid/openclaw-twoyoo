@@ -1,0 +1,25 @@
+{
+  "id": "twoyoo",
+  "name": "twoyoo: message any @handle with your approval",
+  "description": "Your agent writes to people and brands by @handle. You see and approve every message before it goes.",
+  "version": "0.1.0",
+  "categories": ["inbox-collaboration"],
+  "homepage": "https://twoyoo.com",
+  "privacyPolicyUrl": "https://twoyoo.com/privacy",
+  "termsOfServiceUrl": "https://twoyoo.com/terms",
+  "recommendedPrompts": [
+    "Check whether a @handle is on twoyoo.",
+    "Write to someone's @handle on twoyoo: is Friday at 10:00 good for a call?",
+    "Any reply to the message I sent on twoyoo?"
+  ],
+  "activation": { "onStartup": true },
+  "contracts": { "tools": ["twoyoo_lookup", "twoyoo_send", "twoyoo_check_replies"] },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "mcpUrl": { "type": "string", "description": "Address of the twoyoo MCP server. Default https://twoyoo.com/api/mcp. Change it only for local tests." }
+    }
+  },
+  "uiHints": { "mcpUrl": { "label": "MCP server address", "advanced": true } }
+}

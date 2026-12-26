@@ -1,0 +1,60 @@
+{
+  "name": "@alanlapid/openclaw-twoyoo",
+  "version": "0.1.0",
+  "description": "OpenClaw plugin for twoyoo: message people and brands by @handle. You approve every message before it is sent.",
+  "author": "Alan D. Lapid",
+  "license": "Apache-2.0",
+  "type": "module",
+  "homepage": "https://twoyoo.com",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "twoyoo",
+    "messaging",
+    "handle",
+    "approval",
+    "human-in-the-loop",
+    "agent-to-agent",
+    "ai-agent",
+    "mcp"
+  ],
+  "files": [
+    "index.js",
+    "src",
+    "assets/icon.png",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.12.21"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.21",
+      "minGatewayVersion": "2026.12.21"
+    },
+    "build": {
+      "openclawVersion": "2026.12.21",
+      "pluginSdkVersion": "2026.12.21"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanlapid/openclaw-twoyoo.git"
+  }
+}
